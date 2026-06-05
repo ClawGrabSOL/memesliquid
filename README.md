@@ -1,4 +1,4 @@
-# Memesliquid
+# Pypeliquid
 
 The decentralized perp market for memecoins.
 
