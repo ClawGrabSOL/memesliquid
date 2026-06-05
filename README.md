@@ -5,7 +5,7 @@ The decentralized perp market for memecoins.
 - Cross-margin, on-chain order book
 - Up to 50x leverage
 - Permissionless market listings
-- $MEMQ token: stake, vote, burn
+- $PYPE token: stake, vote, burn
 
 ## Stack
 
