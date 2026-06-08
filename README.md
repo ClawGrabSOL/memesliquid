@@ -1,24 +1,30 @@
-# Pypeliquid
+# MEMELIQUID
 
-The decentralized perp market for memecoins.
+**Memecoin perpetual futures on Solana.**
 
-- Cross-margin, on-chain order book
-- Up to 50x leverage
-- Permissionless market listings
-- $PYPE token: stake, vote, burn
+Long or short any memecoin, on-chain. Cross-margin, terminal-style trading interface.
 
-## Stack
+## Listed Markets
 
-Pure static site (HTML / CSS / JS). Deploy anywhere.
+| Pair          | Ticker  | CA |
+|---------------|---------|----|
+| BOUNTY-PERP   | $BOUNTY | `DeoB3dq3HTzbPESDVszGoDzmz78ETypsnBrrUhmGpump` |
+| FIN-PERP      | $FIN    | `87UGfmKKFjvWRCpFRgpKtRdrj1gVwkqebdxLnAAPpump` |
+| AAIF-PERP     | $AAIF   | `Ffu9hjFd7creN7frvsecGiEHZWH9og8JGjGeHQbxpump` |
+| LIFE-PERP     | $LIFE   | `J8cXU1EFi1SCTJ9XYpBnjqQ7nVLETNLFaRaHCP3RLiFE` |
 
-## Local
+All markets are **fresh** — no volume, no open interest yet.
+
+## Pages
+
+- `index.html` — landing page (logo, coin row, Start Trading / Connect Wallet, Risk Disclosure modal)
+- `app.html` — full trading terminal (sidebar markets, candle area, OI bar, LONG/SHORT panel, trade history)
+
+## Run locally
 
 ```bash
-npx serve .
+python -m http.server 8080
+# visit http://localhost:8080
 ```
 
-## Notes
-
-This site is an original brand and design that lives in the same visual family as
-other Hyperliquid-adjacent crypto sites (dark teal canvas, mint accents, glowy
-bubble background). All copy, layouts, and SVG charts are bespoke.
+Pure static — no build step.

@@ -3,561 +3,399 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Pypeliquid &mdash; The decentralized perp market for memecoins.</title>
-<meta name="description" content="Pypeliquid is the perp DEX for memecoins. Cross-margin, on-chain order book, up to 50x leverage. Long or short any memecoin, permissionlessly." />
-<meta name="theme-color" content="#072722" />
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
-<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
-<link rel="icon" href="assets/favicon.ico" sizes="any" />
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<title>MEMELIQUID | Memecoin Perps on Solana</title>
+<meta name="description" content="MEMELIQUID — memecoin perpetual futures on Solana. Long or short any meme, on-chain." />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="icon" type="image/png" href="assets/logo.png" />
+<link rel="apple-touch-icon" href="assets/logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #111;
+    --panel: #141414;
+    --line: #1f1f1f;
+    --line-2: #2a2a2a;
+    --ink: #ffffff;
+    --ink-2: #b8b8b8;
+    --ink-3: #6f6f6f;
+    --green: #00ff66;
+    --green-2: #00cc52;
+    --red: #ff3355;
+    --yellow: #ffd700;
+    --orange: #ff8a3d;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { display: block; max-width: 100%; }
+  button { font-family: inherit; cursor: pointer; border: none; }
 
-<meta property="og:title" content="Pypeliquid &mdash; The decentralized perp market for memecoins." />
-<meta property="og:description" content="Cross-margin perpetuals for memecoins. Trade or short any memecoin, permissionlessly." />
-<meta property="og:image" content="assets/logo.png" />
+  /* Disclosure modal */
+  .disc-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .disc {
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    max-width: 480px; width: 100%;
+    padding: 36px 40px;
+  }
+  .disc h1 { font-size: 18px; font-weight: 700; margin-bottom: 18px; color: var(--ink); }
+  .disc p { font-size: 13px; color: var(--ink-2); margin-bottom: 14px; line-height: 1.6; }
+  .disc ul { list-style: none; margin: 14px 0 18px; }
+  .disc ul li {
+    display: flex; gap: 10px;
+    font-size: 13px; color: var(--ink-2);
+    margin-bottom: 8px; line-height: 1.5;
+  }
+  .disc ul li::before { content: "-"; color: var(--green); flex-shrink: 0; }
+  .disc .italics { font-style: italic; color: var(--ink-3); font-size: 12px; margin-bottom: 22px; }
+  .disc .accept {
+    width: 100%;
+    background: var(--green);
+    color: #000;
+    padding: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .disc .accept:hover { background: var(--green-2); }
+  .disc .restrict { font-size: 11px; color: var(--ink-3); text-align: center; line-height: 1.5; }
+
+  /* Landing */
+  .landing {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 24px 80px;
+    text-align: center;
+  }
+  .logo-mark {
+    width: 360px;
+    max-width: 80vw;
+    margin-bottom: 32px;
+    image-rendering: pixelated;
+  }
+  .brand-name {
+    font-size: clamp(40px, 8vw, 84px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--yellow);
+    margin-bottom: 6px;
+    text-shadow: 4px 4px 0 var(--orange), 8px 8px 0 rgba(0,0,0,0.4);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .coin-row {
+    display: flex; justify-content: center; gap: 18px;
+    margin: 30px 0 26px;
+    flex-wrap: wrap;
+  }
+  .coin {
+    width: 92px; height: 110px;
+    border: 2px solid var(--line-2);
+    background: var(--panel);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: transform .2s ease;
+    position: relative;
+  }
+  .coin:nth-child(odd) { transform: rotate(-6deg); }
+  .coin:nth-child(even) { transform: rotate(5deg); }
+  .coin:nth-child(3) { transform: scale(1.15) rotate(0deg); z-index: 2; border-color: var(--green); }
+  .coin .sym {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--yellow);
+    letter-spacing: 0;
+  }
+  .coin .lbl {
+    font-size: 9px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+  }
+  .tagline {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 28px;
+    letter-spacing: 0.02em;
+  }
+  .cta-stack {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    width: 100%; max-width: 320px;
+  }
+  .btn-start {
+    background: var(--green);
+    color: #000;
+    padding: 16px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    text-align: center;
+  }
+  .btn-start:hover { background: var(--green-2); text-decoration: none; color: #000; }
+  .btn-connect {
+    background: transparent;
+    color: var(--green);
+    border: 1px solid var(--green);
+    padding: 15px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    text-align: center;
+  }
+  .btn-connect:hover { background: rgba(0,255,102,0.08); text-decoration: none; }
+  .link-docs {
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 12px;
+    margin-top: 16px;
+    display: block;
+  }
+  .link-docs:hover { color: var(--ink-2); }
+
+  /* Footer */
+  .foot {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-3);
+    z-index: 10;
+  }
+  .foot a { color: var(--ink-3); text-decoration: underline; }
+  .foot a:hover { color: var(--ink-2); }
+  .foot .sep { margin: 0 8px; }
+  .foot .row2 { margin-top: 4px; }
+
+  /* Login screen (post Start Trading) */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 24px 80px;
+  }
+  .login-wrap .logo-mark { width: 280px; margin-bottom: 18px; }
+  .login-wrap .tagline { margin-bottom: 30px; }
+  .login-box {
+    background: transparent;
+    border: 1px solid var(--line-2);
+    padding: 30px;
+    width: 100%; max-width: 380px;
+    margin-bottom: 22px;
+  }
+  .login-box h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    text-align: center;
+    color: var(--ink);
+  }
+  .login-box input {
+    width: 100%;
+    background: #050505;
+    border: 1px solid var(--line-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .login-box input:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  .login-box input::placeholder { color: var(--ink-3); }
+  .login-box .submit {
+    width: 100%;
+    background: var(--green);
+    color: #000;
+    padding: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.5;
+  }
+  .login-box .submit.enabled { opacity: 1; cursor: pointer; }
+  .login-box .submit.enabled:hover { background: var(--green-2); }
+  .login-box .links {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 14px;
+  }
+  .login-box .links button {
+    background: none; color: var(--green);
+    font-family: inherit; font-size: 12px;
+    padding: 0; text-decoration: underline;
+  }
+  .login-box .links .row { margin-bottom: 6px; }
+  .alt-actions {
+    display: flex; flex-direction: column; gap: 8px;
+    align-items: center;
+  }
+  .alt-actions button {
+    background: none; color: var(--green);
+    font-family: inherit; font-size: 12px;
+    padding: 4px 0; text-decoration: underline;
+  }
+  .alt-actions button.back { color: var(--ink-3); text-decoration: none; }
+  .alt-actions button.back:hover { color: var(--ink-2); }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: flex; }
+
+  @media (max-width: 600px) {
+    .brand-name { font-size: 48px; }
+    .coin { width: 70px; height: 86px; }
+    .coin .sym { font-size: 20px; }
+  }
+</style>
 </head>
 <body>
 
-  <!-- ANIMATED BACKGROUND -->
-  <div class="fx-bg" aria-hidden="true">
-    <div class="fx-grid"></div>
-    <div class="fx-spot" id="fxSpot"></div>
-    <canvas id="fxCanvas" class="fx-canvas"></canvas>
+<!-- Risk Disclosure Modal -->
+<div class="disc-bg" id="discModal">
+  <div class="disc">
+    <h1>Risk Disclosure</h1>
+    <p>Memeliquid is experimental software. Trading perpetual futures involves substantial risk of loss including loss of your entire deposit.</p>
+    <p>By continuing you confirm:</p>
+    <ul>
+      <li>You are not a US person as defined by applicable law</li>
+      <li>You are legally permitted to use this service in your jurisdiction</li>
+      <li>You understand smart contracts may contain bugs</li>
+      <li>You understand the oracle may fail or be manipulated</li>
+      <li>You accept all risks associated with experimental DeFi software</li>
+    </ul>
+    <p class="italics">This is not financial advice.</p>
+    <button class="accept" onclick="acceptDisc()">I understand, let me trade</button>
+    <div class="restrict">If you are a US person or resident of a restricted jurisdiction please do not use this platform.</div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div class="screen active landing" id="screenLanding">
+  <img class="logo-mark" src="assets/logo.png" alt="Memeliquid coin" />
+  <h1 class="brand-name">MEMELIQUID</h1>
+
+  <div class="coin-row">
+    <div class="coin"><div class="sym">$B</div><div class="lbl">BOUNTY</div></div>
+    <div class="coin"><div class="sym">$F</div><div class="lbl">FIN</div></div>
+    <div class="coin"><div class="sym">$A</div><div class="lbl">AAIF</div></div>
+    <div class="coin"><div class="sym">$L</div><div class="lbl">LIFE</div></div>
+    <div class="coin"><div class="sym">$M</div><div class="lbl">MORE</div></div>
   </div>
 
-  <!-- NAV -->
-  <header class="nav">
-    <div class="container nav-inner">
-      <a class="brand" href="#top" aria-label="Pypeliquid">
-        <img class="brand-mark" src="assets/logo.png" alt="" />
-        <span class="brand-text">pypeliquid</span>
-      </a>
+  <p class="tagline">Memecoin perpetual futures on Solana</p>
 
-      <nav class="primary-nav" aria-label="Primary">
-        <a href="#trade">Trade</a>
-        <a href="#markets">Markets</a>
-        <a href="#token">Token</a>
-        <a href="#foundation">Foundation</a>
-        <a href="#docs">Docs</a>
-      </nav>
+  <div class="cta-stack">
+    <a class="btn-start" href="app.html">Start Trading</a>
+    <button class="btn-connect" onclick="connectWallet()">Connect Wallet</button>
+  </div>
+  <a class="link-docs" href="#docs">Read the Docs</a>
+</div>
 
-      <div class="header-cta">
-        <a class="btn btn-ghost" href="#docs">Read Docs</a>
-        <a class="btn btn-primary" href="#trade">Launch App <span class="arrow">→</span></a>
-      </div>
+<!-- LOGIN (after Start Trading from landing — kept for parity, but Start Trading goes straight to app) -->
+<div class="screen login-wrap" id="screenLogin">
+  <img class="logo-mark" src="assets/logo.png" alt="Memeliquid" />
+  <p class="tagline">Memecoin perpetual futures on Solana</p>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-
-    <nav class="nav-mobile" id="navMobile">
-      <a href="#trade">Trade</a>
-      <a href="#markets">Markets</a>
-      <a href="#token">Token</a>
-      <a href="#foundation">Foundation</a>
-      <a href="#docs">Docs</a>
-      <a class="btn btn-primary" href="#trade">Launch App</a>
-    </nav>
-  </header>
-
-  <main id="top">
-
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-eyebrow">
-          <span class="dot"></span> A perp DEX built for memecoins
-        </div>
-
-        <h1 class="hero-h1">
-          The <em>decentralized</em><br/>
-          perp market for<br/>
-          <span class="hero-h1-accent">memecoins.</span>
-        </h1>
-
-        <p class="hero-sub">
-          Pypeliquid is a cross-margin, on-chain order book for perpetual futures &mdash; built for the chaos of memecoin markets. Long or short anything, anywhere, anytime. Up to 50&times; leverage. Settlement in seconds.
-        </p>
-
-        <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="#trade">Open the app <span class="arrow">→</span></a>
-          <a class="btn btn-ghost btn-lg" href="#markets">See markets</a>
-        </div>
-
-        <div class="hero-stat-strip">
-          <div class="hs">
-            <span class="hs-l">Total volume</span>
-            <span class="hs-v" data-counter data-target="4.82" data-decimals="2" data-prefix="$" data-suffix="B">$0.00B</span>
-          </div>
-          <div class="hs">
-            <span class="hs-l">Open interest</span>
-            <span class="hs-v" data-counter data-target="218" data-prefix="$" data-suffix="M">$0M</span>
-          </div>
-          <div class="hs">
-            <span class="hs-l">Active markets</span>
-            <span class="hs-v" data-counter data-target="184">0</span>
-          </div>
-          <div class="hs">
-            <span class="hs-l">Avg. settlement</span>
-            <span class="hs-v">&lt; 1s</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-glow" aria-hidden="true"></div>
-    </section>
-
-    <!-- MARQUEE -->
-    <section class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span class="mq">WIF <em>+12.4%</em></span><span class="dot"></span>
-        <span class="mq">BONK <em>+8.1%</em></span><span class="dot"></span>
-        <span class="mq">POPCAT <em>&minus;3.4%</em></span><span class="dot"></span>
-        <span class="mq">MEW <em>+22.8%</em></span><span class="dot"></span>
-        <span class="mq">PNUT <em>+5.2%</em></span><span class="dot"></span>
-        <span class="mq">GIGA <em>+14.0%</em></span><span class="dot"></span>
-        <span class="mq">MOODENG <em>&minus;1.7%</em></span><span class="dot"></span>
-        <span class="mq">FARTCOIN <em>+30.9%</em></span><span class="dot"></span>
-        <span class="mq">CHILLGUY <em>+6.6%</em></span><span class="dot"></span>
-        <span class="mq">GOAT <em>&minus;4.2%</em></span><span class="dot"></span>
-        <!-- duplicate for seamless loop -->
-        <span class="mq">WIF <em>+12.4%</em></span><span class="dot"></span>
-        <span class="mq">BONK <em>+8.1%</em></span><span class="dot"></span>
-        <span class="mq">POPCAT <em>&minus;3.4%</em></span><span class="dot"></span>
-        <span class="mq">MEW <em>+22.8%</em></span><span class="dot"></span>
-        <span class="mq">PNUT <em>+5.2%</em></span><span class="dot"></span>
-        <span class="mq">GIGA <em>+14.0%</em></span><span class="dot"></span>
-        <span class="mq">MOODENG <em>&minus;1.7%</em></span><span class="dot"></span>
-        <span class="mq">FARTCOIN <em>+30.9%</em></span><span class="dot"></span>
-        <span class="mq">CHILLGUY <em>+6.6%</em></span><span class="dot"></span>
-        <span class="mq">GOAT <em>&minus;4.2%</em></span><span class="dot"></span>
-      </div>
-    </section>
-
-    <!-- FEATURE: THE APP -->
-    <section class="section showcase" id="trade">
-      <div class="container showcase-grid">
-        <div class="showcase-copy">
-          <div class="eyebrow gold">The flagship app</div>
-          <h2 class="big-h2">
-            The premier <em>perp</em><br/>
-            terminal for memes.
-          </h2>
-          <p class="lede">
-            One interface. Every market. Cross-margin so your collateral works across every position. Sub-second matching, on-chain settlement, and an order book that doesn't blink when a memecoin goes 50% in an hour.
-          </p>
-          <a class="btn btn-primary btn-lg" href="#trade">Open the app <span class="arrow">→</span></a>
-        </div>
-
-        <!-- WIF/USD trade panel mock -->
-        <div class="trade-panel reveal" role="img" aria-label="WIF/USD trading panel mockup">
-          <div class="tp-top">
-            <div class="tp-pair">
-              <span class="tp-pair-icon">W</span>
-              <div>
-                <div class="tp-pair-name">WIF / USD <span class="tp-pair-tag">Perp</span></div>
-                <div class="tp-pair-sub">dogwifhat</div>
-              </div>
-            </div>
-            <div class="tp-stats">
-              <div><span class="tp-stat-l">Mark</span><span class="tp-stat-v" id="tpMark">0.18087</span></div>
-              <div><span class="tp-stat-l">24h</span><span class="tp-stat-v pos">+8.42%</span></div>
-              <div><span class="tp-stat-l">Funding</span><span class="tp-stat-v">0.0083%</span></div>
-              <div><span class="tp-stat-l">Open int.</span><span class="tp-stat-v">$12.4M</span></div>
-            </div>
-          </div>
-
-          <div class="tp-body">
-            <div class="tp-chart">
-              <svg class="tp-chart-svg" viewBox="0 0 640 320" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="tpFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#3df0c5" stop-opacity="0.35"/>
-                    <stop offset="100%" stop-color="#3df0c5" stop-opacity="0"/>
-                  </linearGradient>
-                  <pattern id="tpGrid" width="64" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 64 0 L 0 0 0 40" fill="none" stroke="rgba(61,240,197,0.06)" stroke-width="1"/>
-                  </pattern>
-                </defs>
-                <rect width="640" height="320" fill="url(#tpGrid)"/>
-                <path id="tpArea" d="" fill="url(#tpFill)" />
-                <path id="tpLine" d="" fill="none" stroke="#3df0c5" stroke-width="2" stroke-linejoin="round"/>
-                <circle id="tpDot" cx="0" cy="0" r="4" fill="#3df0c5" stroke="#072722" stroke-width="2"/>
-              </svg>
-              <div class="tp-y-axis">
-                <span>0.2000</span><span>0.1900</span><span>0.1800</span><span>0.1700</span><span>0.1600</span>
-              </div>
-              <div class="tp-x-axis">
-                <span>16:30</span><span>20:00</span><span>00:00</span><span>04:00</span><span>06:00</span>
-              </div>
-            </div>
-
-            <div class="tp-order">
-              <div class="tp-order-tabs">
-                <button class="tpt active">Limit</button>
-                <button class="tpt">Market</button>
-                <button class="tpt">Stop</button>
-              </div>
-              <div class="tp-order-side">
-                <button class="tpos buy active">Buy / Long</button>
-                <button class="tpos sell">Sell / Short</button>
-              </div>
-              <div class="tp-order-row">
-                <span class="tpor-l">Price (USD)</span>
-                <span class="tpor-v">0.18087</span>
-              </div>
-              <div class="tp-order-row">
-                <span class="tpor-l">Size (WIF)</span>
-                <span class="tpor-v">1.000</span>
-              </div>
-              <div class="tp-order-row">
-                <span class="tpor-l">Leverage</span>
-                <span class="tpor-v">10&times;</span>
-              </div>
-              <div class="tp-lev-bar">
-                <span class="tp-lev-fill" style="width:25%"></span>
-                <span class="tp-lev-knob" style="left:25%"></span>
-              </div>
-              <div class="tp-order-row tp-margin">
-                <span class="tpor-l">Margin required</span>
-                <span class="tpor-v">$0.0181</span>
-              </div>
-              <button class="tp-submit">Buy 1 WIF/USD @ 0.18087 LIMIT</button>
-              <div class="tp-foot">
-                <span>Balance <strong>$94,355.72</strong></span>
-                <span>Equity <strong>$94,355.72</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WHY PYPELIQUID -->
-    <section class="section section-soft" id="why">
-      <div class="container">
-        <div class="section-head center">
-          <div class="eyebrow">Why Pypeliquid</div>
-          <h2 class="big-h2 center">A perp DEX built<br/>for the <em>memecoin tape.</em></h2>
-        </div>
-
-        <div class="grid-3">
-          <article class="feature reveal">
-            <div class="feature-num">01</div>
-            <h3>Any memecoin. Any direction.</h3>
-            <p>If it trades on-chain, it trades on Pypeliquid. Long, short, or hedge any memecoin with deep cross-margin liquidity.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-num">02</div>
-            <h3>Cross-margin by default.</h3>
-            <p>One collateral pool. Every position. Your USDC backs your entire portfolio so capital never sits idle.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-num">03</div>
-            <h3>Up to 50&times; leverage.</h3>
-            <p>Dynamic per-market caps based on liquidity and volatility. The chain decides what's safe, not a committee.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-num">04</div>
-            <h3>Permissionless markets.</h3>
-            <p>Anyone can list a new memecoin perp. Bond, vote, ship. The order book opens within minutes of approval.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-num">05</div>
-            <h3>Sub-second matching.</h3>
-            <p>A purpose-built matching engine that holds up under memecoin chop. No 30-second blocks. No 5-step swaps.</p>
-          </article>
-          <article class="feature reveal">
-            <div class="feature-num">06</div>
-            <h3>On-chain. Verifiable.</h3>
-            <p>Every fill, every funding payment, every liquidation is a public on-chain event. Audit anything, anytime.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- MARKETS / BIG STAT -->
-    <section class="section big-stat" id="markets">
-      <div class="container big-stat-wrap">
-        <div class="big-stat-left">
-          <div class="eyebrow gold">Markets</div>
-          <h2 class="big-h2">Every meme<br/>has a <em>market.</em></h2>
-          <p class="lede">From the tier-one liquidity giants down to the long tail of week-old launches, Pypeliquid lists more memecoin perps than anywhere else.</p>
-          <a class="btn btn-primary btn-lg" href="#trade">Browse all markets <span class="arrow">→</span></a>
-        </div>
-
-        <div class="big-stat-right">
-          <div class="bsr-card">
-            <div class="bsr-eyebrow">Top market &middot; 24h volume</div>
-            <div class="bsr-pair">
-              <span class="bsr-pair-name">WIF / USD</span>
-              <span class="bsr-pair-change pos">+18.6%</span>
-            </div>
-            <div class="bsr-big" data-counter data-target="412" data-prefix="$" data-suffix="M">$0M</div>
-            <div class="bsr-sub">across 14,287 fills</div>
-
-            <div class="bsr-spark">
-              <svg viewBox="0 0 320 80" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="bsrFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#3df0c5" stop-opacity="0.4"/>
-                    <stop offset="100%" stop-color="#3df0c5" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path id="bsrArea" d="" fill="url(#bsrFill)"/>
-                <path id="bsrLine" d="" fill="none" stroke="#3df0c5" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="container markets-table-wrap">
-        <table class="markets-table">
-          <thead>
-            <tr>
-              <th>Market</th>
-              <th class="num">Mark</th>
-              <th class="num">24h change</th>
-              <th class="num">24h volume</th>
-              <th class="num">Open int.</th>
-              <th class="num">Funding (1h)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><span class="tk">W</span> WIF/USD</td>          <td class="num">0.18087</td><td class="num pos">+18.6%</td><td class="num">$412M</td><td class="num">$28.4M</td><td class="num pos">+0.0083%</td></tr>
-            <tr><td><span class="tk">B</span> BONK/USD</td>         <td class="num">0.000028</td><td class="num pos">+8.1%</td><td class="num">$184M</td><td class="num">$11.2M</td><td class="num pos">+0.0042%</td></tr>
-            <tr><td><span class="tk">P</span> POPCAT/USD</td>       <td class="num">1.0428</td><td class="num neg">&minus;3.4%</td><td class="num">$96M</td><td class="num">$6.8M</td><td class="num neg">&minus;0.0021%</td></tr>
-            <tr><td><span class="tk">M</span> MEW/USD</td>          <td class="num">0.0072</td><td class="num pos">+22.8%</td><td class="num">$74M</td><td class="num">$4.1M</td><td class="num pos">+0.0118%</td></tr>
-            <tr><td><span class="tk">F</span> FARTCOIN/USD</td>     <td class="num">1.247</td><td class="num pos">+30.9%</td><td class="num">$58M</td><td class="num">$3.4M</td><td class="num pos">+0.0156%</td></tr>
-            <tr><td><span class="tk">G</span> GIGA/USD</td>         <td class="num">0.0411</td><td class="num pos">+14.0%</td><td class="num">$41M</td><td class="num">$2.6M</td><td class="num pos">+0.0067%</td></tr>
-            <tr><td><span class="tk">C</span> CHILLGUY/USD</td>     <td class="num">0.288</td><td class="num pos">+6.6%</td><td class="num">$32M</td><td class="num">$1.9M</td><td class="num pos">+0.0031%</td></tr>
-            <tr><td><span class="tk">P</span> PNUT/USD</td>         <td class="num">0.612</td><td class="num pos">+5.2%</td><td class="num">$28M</td><td class="num">$1.5M</td><td class="num pos">+0.0024%</td></tr>
-            <tr><td><span class="tk">M</span> MOODENG/USD</td>      <td class="num">0.238</td><td class="num neg">&minus;1.7%</td><td class="num">$19M</td><td class="num">$0.9M</td><td class="num neg">&minus;0.0014%</td></tr>
-            <tr class="muted"><td colspan="6">+ 175 more markets &middot; new listings every week</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TOKEN -->
-    <section class="section section-alt" id="token">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow gold">The Token</div>
-          <h2 class="big-h2"><em>$PYPE</em> &mdash; the<br/>liquidity layer's coin.</h2>
-          <p class="lede">$PYPE is the native token of Pypeliquid. Stake it to earn a share of every trade. Hold it to vote on which memecoins get listed next. Burn it &mdash; passively &mdash; every time a fee clears.</p>
-        </div>
-
-        <div class="token-grid">
-          <div class="token-card reveal">
-            <div class="tc-eyebrow">Total supply</div>
-            <div class="tc-big">1,000,000,000</div>
-            <div class="tc-sub">$PYPE &middot; fixed cap, no inflation</div>
-          </div>
-          <div class="token-card reveal">
-            <div class="tc-eyebrow">Stakers' share</div>
-            <div class="tc-big">40%</div>
-            <div class="tc-sub">of every protocol fee, paid in USDC</div>
-          </div>
-          <div class="token-card reveal">
-            <div class="tc-eyebrow">Burn rate</div>
-            <div class="tc-big">10%</div>
-            <div class="tc-sub">of fees auto-burn the supply</div>
-          </div>
-          <div class="token-card reveal">
-            <div class="tc-eyebrow">Foundation reserve</div>
-            <div class="tc-big">15%</div>
-            <div class="tc-sub">unlocked over 4 years, vested monthly</div>
-          </div>
-        </div>
-
-        <!-- distribution chart -->
-        <div class="dist-card">
-          <div class="dist-head">
-            <h3>$PYPE supply distribution</h3>
-            <span class="dist-sub">1,000,000,000 $PYPE &middot; fully diluted</span>
-          </div>
-
-          <div class="dist-rows">
-            <div class="dist-row">
-              <div class="dr-label">Community airdrop</div>
-              <div class="dr-bar"><span style="width:31%"></span></div>
-              <div class="dr-val">31.0%</div>
-            </div>
-            <div class="dist-row">
-              <div class="dr-label">Stakers &amp; LPs</div>
-              <div class="dr-bar"><span style="width:24%"></span></div>
-              <div class="dr-val">24.0%</div>
-            </div>
-            <div class="dist-row">
-              <div class="dr-label">Trading rewards</div>
-              <div class="dr-bar"><span style="width:18%"></span></div>
-              <div class="dr-val">18.0%</div>
-            </div>
-            <div class="dist-row">
-              <div class="dr-label">Foundation</div>
-              <div class="dr-bar"><span style="width:15%"></span></div>
-              <div class="dr-val">15.0%</div>
-            </div>
-            <div class="dist-row">
-              <div class="dr-label">Core contributors</div>
-              <div class="dr-bar"><span style="width:8%"></span></div>
-              <div class="dr-val">8.0%</div>
-            </div>
-            <div class="dist-row">
-              <div class="dr-label">Liquidity bootstrap</div>
-              <div class="dr-bar"><span style="width:4%"></span></div>
-              <div class="dr-val">4.0%</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FOUNDATION -->
-    <section class="section" id="foundation">
-      <div class="container foundation-grid">
-        <div class="found-left">
-          <div class="eyebrow">The Foundation</div>
-          <h2 class="big-h2">A non-profit, in<br/>service of <em>the protocol.</em></h2>
-          <p class="lede">The Pypeliquid Foundation is a non-profit dedicated to growing and stewarding the protocol &mdash; ecosystem grants, market integrity, security audits, and long-term governance. It does not custody user funds. It does not run the order book. It serves the chain.</p>
-          <ul class="found-list">
-            <li><span class="check"></span> Audits, bug bounties, and continuous security review</li>
-            <li><span class="check"></span> Open-source SDKs and free market data</li>
-            <li><span class="check"></span> Grants for builders shipping on top of Pypeliquid</li>
-            <li><span class="check"></span> Public governance forum &amp; on-chain voting</li>
-          </ul>
-        </div>
-
-        <div class="found-right">
-          <div class="found-stats">
-            <div class="fs">
-              <div class="fs-l">Grants deployed</div>
-              <div class="fs-v" data-counter data-target="14.2" data-decimals="1" data-prefix="$" data-suffix="M">$0M</div>
-            </div>
-            <div class="fs">
-              <div class="fs-l">Audited contracts</div>
-              <div class="fs-v" data-counter data-target="28">0</div>
-            </div>
-            <div class="fs">
-              <div class="fs-l">Open-source repos</div>
-              <div class="fs-v" data-counter data-target="42">0</div>
-            </div>
-            <div class="fs">
-              <div class="fs-l">Bug bounty pool</div>
-              <div class="fs-v" data-counter data-target="2.5" data-decimals="1" data-prefix="$" data-suffix="M">$0M</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ROADMAP -->
-    <section class="section section-soft" id="roadmap">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow gold">Roadmap</div>
-          <h2 class="big-h2">Where it's headed.</h2>
-        </div>
-
-        <ol class="roadmap">
-          <li class="rm done">
-            <div class="rm-tag">Shipped</div>
-            <h3>Core perp engine</h3>
-            <p>Cross-margin order book with 50&times; leverage on tier-one memecoins. Live.</p>
-          </li>
-          <li class="rm done">
-            <div class="rm-tag">Shipped</div>
-            <h3>Permissionless listings</h3>
-            <p>Anyone can propose a new memecoin perp via on-chain governance.</p>
-          </li>
-          <li class="rm active">
-            <div class="rm-tag">In flight</div>
-            <h3>$PYPE TGE &amp; staking</h3>
-            <p>Token generation event and the staking module that pays fees in USDC.</p>
-          </li>
-          <li class="rm">
-            <div class="rm-tag">Next</div>
-            <h3>Builder grants v1</h3>
-            <p>First grant cohort funded by the Foundation. Apps, dashboards, integrations.</p>
-          </li>
-          <li class="rm">
-            <div class="rm-tag">Later</div>
-            <h3>Mobile app</h3>
-            <p>Native iOS &amp; Android. Push alerts, instant fills, biometric auth.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- FINAL CTA -->
-    <section class="section final-cta">
-      <div class="container final-inner">
-        <h2 class="big-h2 center">
-          The chain doesn't sleep.<br/>
-          Neither should your <em>edge.</em>
-        </h2>
-        <div class="hero-cta center">
-          <a class="btn btn-primary btn-lg" href="#trade">Open the app <span class="arrow">→</span></a>
-          <a class="btn btn-ghost btn-lg" href="#docs">Read the docs</a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="#top" aria-label="Pypeliquid">
-          <img class="brand-mark" src="assets/logo.png" alt="" />
-          <span class="brand-text">pypeliquid</span>
-        </a>
-        <p class="footer-tag">The decentralized perp market for memecoins.</p>
-        <div class="footer-social">
-          <a class="social" href="#" target="_blank" rel="noopener">X / Twitter</a>
-          <a class="social" href="#" target="_blank" rel="noopener">Discord</a>
-          <a class="social" href="#" target="_blank" rel="noopener">GitHub</a>
-        </div>
-      </div>
-
-      <div class="footer-cols">
-        <div>
-          <div class="footer-head">Product</div>
-          <a href="#trade">Trade</a>
-          <a href="#markets">Markets</a>
-          <a href="#token">$PYPE</a>
-        </div>
-        <div>
-          <div class="footer-head">Protocol</div>
-          <a href="#foundation">Foundation</a>
-          <a href="#roadmap">Roadmap</a>
-          <a href="#docs">Docs</a>
-        </div>
-        <div>
-          <div class="footer-head">Disclosures</div>
-          <span>Perpetual futures involve risk of loss.</span>
-          <span>Not available in restricted jurisdictions.</span>
-          <span>Trade responsibly.</span>
-        </div>
+  <div class="login-box">
+    <h2>Log In</h2>
+    <input type="email" placeholder="email@example.com" id="loginEmail" />
+    <input type="password" placeholder="Password" id="loginPass" />
+    <button class="submit" id="loginSubmit">Log In</button>
+    <div class="links">
+      <div class="row">Don't have an account? <button>Sign up</button></div>
+      <div>
+        <button>Forgot password?</button>
       </div>
     </div>
+  </div>
 
-    <div class="footer-bottom">
-      <div class="container">
-        <span>&copy; <span id="year">2026</span> Pypeliquid. Trade memes, on-chain.</span>
-      </div>
-    </div>
-  </footer>
+  <div class="alt-actions">
+    <button onclick="connectWallet()">Connect wallet instead</button>
+    <button onclick="goApp()">Continue as guest (no account)</button>
+    <button class="back" onclick="showScreen('Landing')">Back</button>
+  </div>
+</div>
 
-  <div id="copyToast" class="copy-toast">Copied</div>
+<!-- Persistent footer -->
+<div class="foot">
+  <div>Experimental software. Not financial advice. Not available to US persons. Use at your own risk.</div>
+  <div class="row2">
+    <a href="#terms">Terms of Service</a><span class="sep">|</span><a href="#privacy">Privacy Policy</a>
+  </div>
+</div>
 
-  <script src="app.js"></script>
+<script>
+  function acceptDisc() {
+    document.getElementById('discModal').style.display = 'none';
+    try { localStorage.setItem('ml_disc_accepted', '1'); } catch (e) {}
+  }
+  try {
+    if (localStorage.getItem('ml_disc_accepted') === '1') {
+      document.getElementById('discModal').style.display = 'none';
+    }
+  } catch (e) {}
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function goApp() { window.location.href = 'app.html'; }
+  function connectWallet() {
+    if (window.solana && window.solana.isPhantom) {
+      window.solana.connect().then(() => goApp()).catch(() => {});
+    } else {
+      alert('Phantom wallet not detected. Install it to connect, or use Continue as guest.');
+    }
+  }
+
+  // Enable login submit only when both fields have value (parity with reference UX)
+  const em = document.getElementById('loginEmail');
+  const pw = document.getElementById('loginPass');
+  const sub = document.getElementById('loginSubmit');
+  function syncSubmit() {
+    if (em.value && pw.value) { sub.classList.add('enabled'); }
+    else { sub.classList.remove('enabled'); }
+  }
+  em.addEventListener('input', syncSubmit);
+  pw.addEventListener('input', syncSubmit);
+  sub.addEventListener('click', () => { if (sub.classList.contains('enabled')) goApp(); });
+</script>
 </body>
 </html>
